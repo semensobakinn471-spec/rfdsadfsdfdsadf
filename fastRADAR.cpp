@@ -13,7 +13,7 @@
 #include <cstdint>
 #include <vector>
 #include "MinHook.h"
-
+#pragma comment(lib, "user32.lib")
 // ---------- адреса GTA SA 1.0 US (ПРОВЕРИТЬ) ----------
 static const uintptr_t ADDR_DrawBlips         = 0x588050; // CRadar::DrawBlips
 static const uintptr_t ADDR_Im2DRenderPrim    = 0x7EAD30; // RwIm2DRenderPrimitive
