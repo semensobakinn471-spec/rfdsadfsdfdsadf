@@ -1,0 +1,31 @@
+name: build-asi
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get MinHook
+        shell: cmd
+        run: git clone --depth 1 https://github.com/TsudaKageyu/minhook.git minhook
+
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x86
+
+      - name: Build
+        shell: cmd
+        run: >
+          cl /nologo /LD /O2 /MT /EHa /std:c++17 /Iminhook\include
+          fastRADAR.cpp
+          minhook\src\buffer.c minhook\src\hook.c minhook\src\trampoline.c minhook\src\hde\hde32.c
+          /Fe:fastRADAR.asi /link /DLL /MACHINE:X86
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fastRADAR
+          path: fastRADAR.asi
