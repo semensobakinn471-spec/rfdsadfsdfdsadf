@@ -185,8 +185,12 @@ BOOL APIENTRY DllMain(HMODULE h, DWORD reason, LPVOID) {
     DisableThreadLibraryCalls(h);
 
     if (memcmp((void*)ADDR_DrawBlips, SIG_DrawBlips, sizeof(SIG_DrawBlips)) != 0) {
-        Log("DrawBlips signature mismatch at 0x%X - unsupported gta_sa.exe, plugin not loaded", (unsigned)ADDR_DrawBlips);
-        return TRUE;
+        char exe[MAX_PATH] = {0}; GetModuleFileNameA(nullptr, exe, MAX_PATH);
+        char hex[128] = {0};
+        if (!IsBadReadPtr((void*)ADDR_DrawBlips, 24))
+            for (int i = 0; i < 24; i++) sprintf(hex + i * 3, "%02X ", ((BYTE*)ADDR_DrawBlips)[i]);
+        Log("mismatch: exe=%s bytes=%s", exe, hex);
+                return TRUE;
     }
     if (MH_Initialize() != MH_OK) { Log("MH_Initialize failed"); return TRUE; }
     if (MH_CreateHook((LPVOID)ADDR_DrawBlips, (LPVOID)hDrawBlips, (LPVOID*)&oDrawBlips) != MH_OK ||
